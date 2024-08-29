@@ -30,9 +30,8 @@
 * AActor:
     * Is to be used standalone for any sort of script, whilst AController is used for input management (this distinction is made due to how the networking system is set up):
         * `AController` _(Inherits `AActor`, `IGhostActor`, `INetworkReplicatesServerOwner`, `INetworkOwnableActor`)_
-            * **Only** class that is allowed to poll **user inputs** and manage **renderer data**
-            * Can possess `APawn` (`AController::PossessPawn(APawn pawn)` and `AController::UnpossessPawn(APawn pawn)`) 
-            * Must be activated by `AController::Activate(PlayerIndex playerIndex)` (set `playerIndex` to `PlayerIndex.Player0` as local multiplayer is not supported yet) 
+            * Only this class and `UIControl` should be allowed to poll **user inputs** and manage **renderer data**
+            * Must be spawned by `Level::SpawnController<T>()` (where `T` is a class derived from `AController`)
 
     * `BeginEvent()` (called when level simulation starts, only called once solely for actors that already existed before the level started simulation!) 
     * `EndEvent()` (called when the level simulation ends, only called once solely for actors that survived until the end of the simulation!) 
@@ -57,6 +56,23 @@
     * NClientDisconnectedEvent(AController controller) (client has disconnected) 
 
 
+## 2.ii. Script Attributes
+* The script api provides 2 kinds of attributes, attributes are **only** used by derived classes of **AActor** and **UIControl**, one purely flag oriented kind by inheriting an empty interface (so that it gets passed onto derived classes, e.g. `public class MyBaseClass : ITestAttribute`) and another property oriented kind that work like C# attributes (e.g. `[MyAttribute]` or `[MyOtherAttribute(true)]`) 
+
+## 2.ii.a. Editor Attributes
+* Shard3D offers the ability for fields to be edited in editor, this allows for multiple instances to have different parameters at edit time, being loaded from the scene file at runtime. It also offers the ability for (exclusively useful for editor) calling methods in the editor (without input parameters or return types!) 
+* Attributes _(`Shard3D.Reflection.Attributes`)_: 
+    * `VisibleInEditor(bool editable = true)`
+    * `CallableInEditor(bool requirePlayMode = true)`
+    * `NumericFieldEditProperties(double min = -INFINITY, double max = INFINITY, double speed = 1.0)`
+* `[VisibleInEditor(bool)]` may **only** be applied on top of the following types: 
+    * (of `System`) `float`, `double`, (u)`byte`, (u)`short`, (u)`int`, (u)`long`, `string`
+    * (of `Shard3D.Library.Types`) `Float2`, `Float3`, `Float4`, `Float3x3`, `Float4x4`
+    * (of `Shard3D`) `Actor` (This includes all classes derived from Actor)
+* `[NumericFieldEditProperties(double, double, double)]` may be applied on **numeric** fields that have the `[VisibleInEditor]` attribute with `bool editable` set to **true**.
+ 
+## 2.ii.b. UI Attributes
+## 2.ii.c. Network Attributes
 
 
 
