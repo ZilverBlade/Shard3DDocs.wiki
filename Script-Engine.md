@@ -37,7 +37,7 @@
     * `EndEvent()` (called when the level simulation ends, only called once solely for actors that survived until the end of the simulation!) 
     * `SpawnEvent()` (called when actor is spawned) 
     * `KillEvent()` (called when actor is destroyed) 
-    * `TickEvent(float dt)` (called every game loop, is not stable, as it has a variable delta time and should be used when integration can be done with a variable frame time)
+    * `TickEvent(float dt)` (called every game loop frame, is not stable, as it has a variable delta time and should be used when integration can be done with a variable frame time)
     * `PhysicsTickEvent(float ts)` (called at the same rate as the physics step, may be called several times per frame, or it may be skipped in a frame as it runs at a fixed step rate, should be used for integration that requires a fixed time step. Warning, this does not mean that the values get interpolated like the physics positions do, if interpolation between steps is requires, you should do that in a variable frametime tick event (e.g. `AActor::TickEvent()`, `LLevel::PostTickEvent()`))
 
 
