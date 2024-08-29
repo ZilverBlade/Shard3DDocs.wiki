@@ -22,7 +22,7 @@
 * Physics body transform interpolation occurs every frame after physics step (if occurred) and before script engine step (this also means before the fixed step events) 
 
 # 2. Scripting
-## 2.i. Script Classes
+## 2.a. Script Classes
 * Scripts derive from 3 base classes: `LLevel`, `LGameMode`, `AActor` _(`Shard3D.Scriptable`)_
 * L is the prefix stating it’s a **singleton** inside the **level**, thus there may only be **one** instance.
 * A is the prefix stating it’s an **actor**, which is a scriptable prefab actor, it may have **multiple** instances. 
@@ -56,10 +56,10 @@
     * NClientDisconnectedEvent(AController controller) (client has disconnected) 
 
 
-## 2.ii. Script Attributes
+## 2.b. Script Attributes
 * The script api provides 2 kinds of attributes, attributes are **only** used by derived classes of **AActor** and **UIControl**, one purely flag oriented kind by inheriting an empty interface (so that it gets passed onto derived classes, e.g. `public class MyBaseClass : ITestAttribute`) and another property oriented kind that work like C# attributes (e.g. `[MyAttribute]` or `[MyOtherAttribute(true)]`) 
 
-### 2.ii.a. Editor Attributes
+### 2.b.i. Editor Attributes
 * Shard3D offers the ability for fields to be edited in editor, this allows for multiple instances to have different parameters at edit time, being loaded from the scene file at runtime. It also offers the ability for (exclusively useful for editor) calling methods in the editor (without input parameters or return types!) 
 * Attributes _(`Shard3D.Reflection.Attributes`)_: 
     * `VisibleInEditor(bool editable = true)`
@@ -71,7 +71,7 @@
     * (of `Shard3D`) `Actor` (This includes all classes derived from Actor)
 * `[NumericFieldEditProperties(double, double, double)]` may be applied on **numeric** fields that have the `[VisibleInEditor]` attribute with `bool editable` set to **true**.
  
-### 2.ii.b. UI Attributes
+### 2.b.ii. UI Attributes
 * _These attributes are **only** used on the new `RmlUiDocument` class_ (from `Shard3D.UI.Rml`)
 * As RmlUi supports scripting through Lua, basic interop is possible between C# and Lua
 * Attributes _(`Shard3D.UI.Rml.Attributes`)_: 
@@ -79,7 +79,7 @@
     * `[UILuaMethod]` exposes the method to the Lua script. Only `float`, `double`, (u)`byte`, (u)`short`, (u)`int`, (u)`long`, `string` are supported as input parameters
     * `[UILuaField]` exposes the field to the Lua script
 
-### 2.ii.c. Network Attributes
+### 2.b.iii. Network Attributes
 * Networking is enabled through setting attributes on fields, methods and classes. 
 * Networking attributes through interfaces: `INetworkOwnableActor`, `INetworkReplicatesEveryone`, `INetworkReplicatesServerOwner`. These attributes may be applied on a base class and their “attribute flag” will be passed down.
 * Networking attributes through `System.Attribute`: `NetworkReplicateField(uint Size, float maxHZ, NetworkReplicationFlags ReplicationFlags = NetworkReplicationFlags.SendEveryone)` (for use on fields), `NetworkReplicateFieldNotification(string OnReplicate)` (for use on fields with the `[NetworkReplicateField]` attribute), `NetworkReplicableActor(NetworkReplicationRelevance Relevance = NetworkReplicationRelevance.NotRelevant, float Priority = 1.0f, float CullDistanceMeters = 10000.0F)` (for use on classes deriving from **AActor**), `RemoteProcedureCall(RemoteProcedureCallBroadcast Broadcast, RemoteProcedureCallReliability Reliability = RemoteProcedureCallReliability.Unreliable)` (for use on methods) (`Shard3D.Networking.Attributes`) 
@@ -103,8 +103,8 @@
         * It has no gameplay impact
         * It may be called extremely frequently
 
-## 2.iii. Networking
-### 2.iii.a. Connection, Relevance and Roles 
+## 2.c. Networking
+### 2.c.i. Connection, Relevance and Roles 
 * `Network::ConnectToRemoteHost(AController requestingController, string ipv4, ushort port = 5400)` (from `Shard3D.Networking`) is a method to connect to a remote host:
     * `AController requestingController` is the client's controller that the server will be able to connect with.
     * `string ipv4` is the IPv4 address encoded in a string (it may **not** be a domain address!) of the host. Set as “127.0.0.1” to connect to your own machine. Local IP addresses (192.168.xxx.xxx) can be connected to if the connecting machine and server are on the **exact same** network.
@@ -115,10 +115,10 @@
     * `ILLEGAL` if there is no connection
     * `Authority` if the script is running in the server
     * `Client` if the script is running in the client **and** has an active connection with the server
-### 2.iii.b. Field Replication
+### 2.c.ii. Field Replication
 * Fields are only replicated by the **server** through UDP, this means that when a field replication occurs, only when the server sets the variable will it replicate to all clients. This is both due to that clients **cannot** see other clients (which would encourage bad design choices related to networking security), and to prevent easy exploits where the server is not able to check the values that are set.
 
-### 2.iii.c. Method Replication (Remote Procedure Calls)
+### 2.c.iii. Method Replication (Remote Procedure Calls)
 * RPC’s are extremely useful to reproduce steps across connections. 
 * To create a RPC:
     * Define a method (preferably prefixed with RPC or an indicator that it is a remote procedure call, as well as to whom it shall be replicated e.g. RPCToClient_MyMethod(int foo)) and apply the `[RemoteProcedureCall]` attribute.
