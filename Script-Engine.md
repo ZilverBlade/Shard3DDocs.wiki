@@ -73,6 +73,54 @@
  
 ## 2.ii.b. UI Attributes
 ## 2.ii.c. Network Attributes
+* Networking is enabled through setting attributes on fields, methods and classes. 
+* Networking attributes through interfaces: `INetworkOwnableActor`, `INetworkReplicatesEveryone`, `INetworkReplicatesServerOwner`. These attributes may be applied on a base class and their “attribute flag” will be passed down.
+* Networking attributes through `System.Attribute`: `NetworkReplicateField(uint Size, float maxHZ, NetworkReplicationFlags ReplicationFlags = NetworkReplicationFlags.SendEveryone)` (for use on fields), `NetworkReplicateFieldNotification(string OnReplicate)` (for use on fields with the `[NetworkReplicateField]` attribute), `NetworkReplicableActor(NetworkReplicationRelevance Relevance = NetworkReplicationRelevance.NotRelevant, float Priority = 1.0f, float CullDistanceMeters = 10000.0F)` (for use on classes deriving from **AActor**), `RemoteProcedureCall(RemoteProcedureCallBroadcast Broadcast, RemoteProcedureCallReliability Reliability = RemoteProcedureCallReliability.Unreliable)` (for use on methods) (`Shard3D.Networking.Attributes`) 
+* `INetworkOwnableActor` signifies an actor that can be owned, e.g. a controller, pawn, or client relative actor. This does **not** mean that a client has authority over the actor, the server should 
+**always** have ultimate authority over replicated actors.
+* `[NetworkReplicableActor(NetworkReplicationRelevance, float, float)]` is an attribute to be applied on classes that inherit **AActor**. This will enable the actor to make use of the networking replication API.
+    * NetworkReplicationRelevance _(currently unused)_ defines the relevance of the actor. The boundary of relevance is determined by the `CullDistanceMeters` parameter, which is the maximum cull distance between the possessed camera and possessed pawn. `NotAlwaysRelevant` states that the actor may not be relevant, once out of the cull range it is considered not relevant, and replication priority is low or even disabled. `AlwaysRelevant` will force the actor to always be replicated. `OnlyOwnerRelevant` will only force replication on server and owning client, it is treated as `NotAlwaysRelevant` on the rest of the clients.
+    * `Priority` _(currently unused)_ defines the relative replication priority.
+    * `CullDistanceMeters` _(currently unused)_ defines the bounding radius when relevance alters.
+
+
+* `[NetworkReplicateField(uint, float, float, NetworkReplicationFlags, NetworkReplicationQuantization)]` is an attribute to be applied on **fields** (of type: float, double, (u)byte, (u)short, (u)int, (u)long, and every **unmanaged** struct) of actors with the `[NetworkReplicableActor]` attribute
+    * `uint Size` states the static size of the field. Only the server may replicate variables back to the client(s).
+    * `float maxHZ` states the maximum update rate of that field (note thus that in this case fields only replicate when their value has changed between their respective checks!). **Warning**: fields may not successfully replicate to clients as the network packets are sent as low priority and unreliable as field replication gets updated relatively frequently, if a client has an unstable connection it may fail to receive the most up-to-date value! For updating values **crucially** (but infrequently) prefer using a **Remote Procedure Call**.
+    * `float minHZ` states the constant update rate of the field, the server will periodically replicate the variable according to this variable, so use it sparingly!
+    * `NetworkReplicationFlags ReplicationFlags` defines to whom the variable may be replicated (SendOwner replicates from server to the client who owns the actor, SendExceptOwner replicates from server to everyone except the client who owns the actor. These 2 flags are combined in SendEveryone, which replicates to everyone).
+    * `NetworkReplicationQuantization Quantization` is used on **numeric** values, including the FloatN types of `Shard3D.Library.Types`, each type is used for compressing values to reduce network bandwidth usage (especially useful for variables that change in mass a lot)
+* `NetworkReplicateFieldNotification(string)` _(currently unused)_ is an attribute to be used in junction with `[NetworkReplicateField]` who’s method name will be called when the field is replicated.
+    * `string OnReplicate` is the **full** name of the method to be called.
+* [RemoteProcedureCall(RemoteProcedureCallBroadcast, RemoteProcedureCallReliability)] is an attribute to be applied on **methods**, either static, or non-static inside of classes deriving from **AActor** with the `[NetworkReplicableActor]` attribute. 
+    * `RemoteProcedureCallBroadcast` sets to who the RPC may be called to (`Client` replicates from server to the client who owns the actor, `Server` replicates from the calling client to the server, `Universal` calls the function locally and replicates the function to all clients (only allowed to be called by server, clients currently do not have the ability to call a Universal RPC).)
+    * `RemoteProcedureCallReliability` configures the packet reliability. By default this is set to `Unreliable` (UDP) which means the function is **not** guaranteed to make it to the remote connection. `Reliable` (TCP) RPC’s will guarantee making it to the remote connection and in defined order, however it is not recommended to make use of too many reliable RPC’s as it can congest the server or client. Examples for when to mark a method as **unreliable**:
+        * It has no gameplay impact
+        * It may be called extremely frequently
+
+## 2.iii. Networking
+## 2.iii.a. Connection, Relevance and Roles 
+* `Network::ConnectToRemoteHost(AController requestingController, string ipv4, ushort port = 5400)` (from `Shard3D.Networking`) is a method to connect to a remote host:
+    * `AController requestingController` is the client's controller that the server will be able to connect with.
+    * `string ipv4` is the IPv4 address encoded in a string (it may **not** be a domain address!) of the host. Set as “127.0.0.1” to connect to your own machine. Local IP addresses (192.168.xxx.xxx) can be connected to if the connecting machine and server are on the **exact same** network.
+    * `ushort port` is the port of the remote host (defined in serverconfig/server_settings.ini). Default is 5400.
+* `NetworkConnectionStatusDelegate ConnectionStatusDelegate` (from `Shard3D.Networking`) is a callback that will be called when changes are made with the host's connection (`void NetworkConnectionStatusDelegate(NetworkConnectionStatus status)` is the callback's signature)
+    * `NetworkConnectionStatus status` is the new status of the reported connection result
+* `NetworkRole Network::Role` (from `Shard3D.Networking`) will return:
+    * `ILLEGAL` if there is no connection
+    * `Authority` if the script is running in the server
+    * `Client` if the script is running in the client **and** has an active connection with the server
+2.c.ii. Field Replication
+
+2.c.iii. Method Replication (Remote Procedure Calls)
+RPC’s are extremely useful to reproduce steps across connections. 
+To create a RPC:
+Define a method (preferably prefixed with RPC or an indicator that it is a remote procedure call, as well as to whom it shall be replicated e.g. RPCToClient_MyMethod(int foo)) and apply the [RemoteProcedureCall] attribute.
+Create another method with the exact same input parameters, and exact same name, suffixed with _Impl e.g. RPCToClient_MyMethod_Impl(int foo) with no attributes, and implement your code in there. If your remote procedure call is called from a client to the server, an optional auto generated first input parameter is RemoteConnectionHandle (from  Shard3D.Networking) e.g. RPCToServer_Impl(RemoteConnectionHandle who, int test);
+Inside the RPC defined method (not the implementation method) initialise a variable with the static Network::CreateRPC(AActor instance = null) method (from Shard3D.Networking). (DO NOT CALL THIS THROUGH A HELPER METHOD!! Call it directly inside the RPC defining method! This method uses reflection to automatically determine what class and what method is defining the RPC!). You may provide an AActor instance in case your RPC is defined inside an instantiated actor. Leave as null if your method is static. The builder is to be used as follows:
+AddParameter<T>(T param) (T of type string or any unmanaged type) adds a parameter in order to the network packet.
+SetPrefabUUIDSyncCount(uint count) sets the amount of prefab creations needing their UUID’s synchronised within the remote procedure call. Make sure this value is the exact quantity of synchronised UUIDs necessary as any disjunction can cause errors with UUID synchronisation in other methods! This is accompanied with the Network::PopPrefabSyncUUID() method which synchronises the next spawned prefab’s UUID in order, which should be called right before spawning a prefab!
+Call() sends the RPC to the remote connection (and automatically calls locally if the RPC is defined to do so)
 
 
 
