@@ -59,7 +59,7 @@
 ## 2.ii. Script Attributes
 * The script api provides 2 kinds of attributes, attributes are **only** used by derived classes of **AActor** and **UIControl**, one purely flag oriented kind by inheriting an empty interface (so that it gets passed onto derived classes, e.g. `public class MyBaseClass : ITestAttribute`) and another property oriented kind that work like C# attributes (e.g. `[MyAttribute]` or `[MyOtherAttribute(true)]`) 
 
-## 2.ii.a. Editor Attributes
+### 2.ii.a. Editor Attributes
 * Shard3D offers the ability for fields to be edited in editor, this allows for multiple instances to have different parameters at edit time, being loaded from the scene file at runtime. It also offers the ability for (exclusively useful for editor) calling methods in the editor (without input parameters or return types!) 
 * Attributes _(`Shard3D.Reflection.Attributes`)_: 
     * `VisibleInEditor(bool editable = true)`
