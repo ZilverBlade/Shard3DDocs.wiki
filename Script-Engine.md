@@ -28,16 +28,12 @@
 * A is the prefix stating it’s an **actor**, which is a scriptable prefab actor, it may have **multiple** instances. 
 
 * AActor:
-    * Has multiple derived classes:
+    * Is to be used standalone for any sort of script, whilst AController is used for input management (this distinction is made due to how the networking system is set up):
         * `AController` _(Inherits `AActor`, `IGhostActor`, `INetworkReplicatesServerOwner`, `INetworkOwnableActor`)_
             * **Only** class that is allowed to poll **user inputs** and manage **renderer data**
             * Can possess `APawn` (`AController::PossessPawn(APawn pawn)` and `AController::UnpossessPawn(APawn pawn)`) 
             * Must be activated by `AController::Activate(PlayerIndex playerIndex)` (set `playerIndex` to `PlayerIndex.Player0` as local multiplayer is not supported yet) 
-        * `APawn` _(Inherits `AActor`, `INetworkReplicatesEveryone`, `INetworkOwnableActor`)_
-            * Nothing special in this class, other than a convenient class to be associated with a controller (e.g. server can automatically understand which pawns belong to which clients) 
-        * `AProp` (currently unused) 
-        * `AGameState` (currently unused) 
-        * `APlayerState` (currently unused) 
+
     * `BeginEvent()` (called when level simulation starts, only called once solely for actors that already existed before the level started simulation!) 
     * `EndEvent()` (called when the level simulation ends, only called once solely for actors that survived until the end of the simulation!) 
     * `SpawnEvent()` (called when actor is spawned) 
@@ -47,18 +43,18 @@
 
 
 * LLevel:
-* Is set in the WorldSceneInfoComponent
-* BeginEvent() (called before any other begin event, it is the first event called)
-* EndEvent() (called after every end event, it is the last event called) 
-* PreTickEvent(float dt) (called before any AActor::TickEvent(float dt)) 
-* PostTickEvent(float dt) (called after every AActor::TickEvent(float dt)) 
-* PrePhysicsTickEvent(float ts) (called before any AActor::PhysicsTickEvent(float ts)) 
-* PostPhysicsTickEvent(float ts) (called after every AActor::PhysicsTickEvent(float ts)) 
+    * Is set in the WorldSceneInfoComponent
+    * BeginEvent() (called **before** any other begin event, it is the **first** event called)
+    * EndEvent() (called **after** every end event, it is the **last** event called) 
+    * PreTickEvent(float dt) (called **before** any AActor::TickEvent(float dt)) 
+    * PostTickEvent(float dt) (called **after** every AActor::TickEvent(float dt)) 
+    * PrePhysicsTickEvent(float ts) (called **before** any AActor::PhysicsTickEvent(float ts) and **before** regular tick events) 
+    * PostPhysicsTickEvent(float ts) (called **after** every AActor::PhysicsTickEvent(float ts) and **before** regular tick events) 
 * LGameMode
-* Is set in the WorldSceneInfoComponent
-* N is the prefix stating it is a networking related method
-* NClientConnectingEvent(AController controller) (client has connected and their respective default controller prefab) 
-* NClientDisconnectedEvent(AController controller) (client has disconnected) 
+    * Is set in the WorldSceneInfoComponent
+    * N is the prefix stating it is a **networking** related method
+    * NClientConnectingEvent(AController controller) (client has connected and their respective **default** controller prefab) 
+    * NClientDisconnectedEvent(AController controller) (client has disconnected) 
 
 
 
