@@ -2,14 +2,14 @@
 
 1. [Game Loop](https://github.com/ZilverBlade/Shard3DDocs/wiki/Script-Engine#1-game-loop)
 2. [Scripting](https://github.com/ZilverBlade/Shard3DDocs/wiki/Script-Engine#2-scripting)
-    1. Script Classes
-    2. Script Attributes
-        1. Editor
-        2. Network
-    1. Networking
-        1. Connection, Relevance and Roles
-        2. Field Replication
-        3. Method Replication (RPC)
+    a. Script Classes
+    b. Script Attributes
+        i. Editor
+        ii. Network
+    c. Networking
+        i. Connection, Relevance and Roles
+        ii. Field Replication
+        iii. Method Replication (RPC)
 # Glossary
 * C# calls static methods in the convention `Namespace.Class.Subclass.Method(parameters)`, however to distinguish namespaces from class scopes, methods and fields, in this documentation it is written as `Namespace.Class::Subclass::Method(parameters)` (similar to C++ scope style).
 * Certain words are written in **bold** to stand out, avoiding confusion or error with certain concepts by grabbing your eye’s **attention**.
