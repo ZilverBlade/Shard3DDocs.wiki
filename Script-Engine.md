@@ -115,10 +115,10 @@
     * `ILLEGAL` if there is no connection
     * `Authority` if the script is running in the server
     * `Client` if the script is running in the client **and** has an active connection with the server
-### 2.c.ii. Field Replication
+### 2.iii.b. Field Replication
 * Fields are only replicated by the **server** through UDP, this means that when a field replication occurs, only when the server sets the variable will it replicate to all clients. This is both due to that clients **cannot** see other clients (which would encourage bad design choices related to networking security), and to prevent easy exploits where the server is not able to check the values that are set.
 
-### 2.c.iii. Method Replication (Remote Procedure Calls)
+### 2.iii.c. Method Replication (Remote Procedure Calls)
 * RPC’s are extremely useful to reproduce steps across connections. 
 * To create a RPC:
     * Define a method (preferably prefixed with RPC or an indicator that it is a remote procedure call, as well as to whom it shall be replicated e.g. RPCToClient_MyMethod(int foo)) and apply the `[RemoteProcedureCall]` attribute.
