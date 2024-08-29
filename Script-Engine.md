@@ -72,6 +72,13 @@
 * `[NumericFieldEditProperties(double, double, double)]` may be applied on **numeric** fields that have the `[VisibleInEditor]` attribute with `bool editable` set to **true**.
  
 ### 2.ii.b. UI Attributes
+* _These attributes are **only** used on the new `RmlUiDocument` class_ (from `Shard3D.UI.Rml`)
+* As RmlUi supports scripting through Lua, basic interop is possible between C# and Lua
+* Attributes _(`Shard3D.UI.Rml.Attributes`)_: 
+    * `[UILuaAccessible(string accessAs)]` defines the name where the Lua script in the document can be accessed as
+    * `[UILuaMethod]` exposes the method to the Lua script. Only `float`, `double`, (u)`byte`, (u)`short`, (u)`int`, (u)`long`, `string` are supported as input parameters
+    * `[UILuaField]` exposes the field to the Lua script
+
 ### 2.ii.c. Network Attributes
 * Networking is enabled through setting attributes on fields, methods and classes. 
 * Networking attributes through interfaces: `INetworkOwnableActor`, `INetworkReplicatesEveryone`, `INetworkReplicatesServerOwner`. These attributes may be applied on a base class and their “attribute flag” will be passed down.
@@ -82,13 +89,11 @@
     * NetworkReplicationRelevance _(currently unused)_ defines the relevance of the actor. The boundary of relevance is determined by the `CullDistanceMeters` parameter, which is the maximum cull distance between the possessed camera and possessed pawn. `NotAlwaysRelevant` states that the actor may not be relevant, once out of the cull range it is considered not relevant, and replication priority is low or even disabled. `AlwaysRelevant` will force the actor to always be replicated. `OnlyOwnerRelevant` will only force replication on server and owning client, it is treated as `NotAlwaysRelevant` on the rest of the clients.
     * `Priority` _(currently unused)_ defines the relative replication priority.
     * `CullDistanceMeters` _(currently unused)_ defines the bounding radius when relevance alters.
-
-
 * `[NetworkReplicateField(uint, float, float, NetworkReplicationFlags, NetworkReplicationQuantization)]` is an attribute to be applied on **fields** (of type: float, double, (u)byte, (u)short, (u)int, (u)long, and every **unmanaged** struct) of actors with the `[NetworkReplicableActor]` attribute
     * `uint Size` states the static size of the field. Only the server may replicate variables back to the client(s).
     * `float maxHZ` states the maximum update rate of that field (note thus that in this case fields only replicate when their value has changed between their respective checks!). **Warning**: fields may not successfully replicate to clients as the network packets are sent as low priority and unreliable as field replication gets updated relatively frequently, if a client has an unstable connection it may fail to receive the most up-to-date value! For updating values **crucially** (but infrequently) prefer using a **Remote Procedure Call**.
-    * `float minHZ` states the constant update rate of the field, the server will periodically replicate the variable according to this variable, so use it sparingly!
-    * `NetworkReplicationFlags ReplicationFlags` defines to whom the variable may be replicated (SendOwner replicates from server to the client who owns the actor, SendExceptOwner replicates from server to everyone except the client who owns the actor. These 2 flags are combined in SendEveryone, which replicates to everyone).
+    * `float minHZ` states the **constant** update rate of the field, the server will periodically replicate the variable according to this parameter, so use it sparingly!
+    * `NetworkReplicationFlags ReplicationFlags` defines to whom the variable may be replicated (SendOwner replicates from server to the client who **owns** the actor, SendExceptOwner replicates from server to everyone **except** the client who owns the actor. These 2 flags are combined in SendEveryone, which replicates to everyone).
     * `NetworkReplicationQuantization Quantization` is used on **numeric** values, including the FloatN types of `Shard3D.Library.Types`, each type is used for compressing values to reduce network bandwidth usage (especially useful for variables that change in mass a lot)
 * `NetworkReplicateFieldNotification(string)` _(currently unused)_ is an attribute to be used in junction with `[NetworkReplicateField]` who’s method name will be called when the field is replicated.
     * `string OnReplicate` is the **full** name of the method to be called.
@@ -111,6 +116,7 @@
     * `Authority` if the script is running in the server
     * `Client` if the script is running in the client **and** has an active connection with the server
 ### 2.c.ii. Field Replication
+* Fields are only replicated by the **server** through UDP, this means that when a field replication occurs, only when the server sets the variable will it replicate to all clients. This is both due to that clients **cannot** see other clients (which would encourage bad design choices related to networking security), and to prevent easy exploits where the server is not able to check the values that are set.
 
 ### 2.c.iii. Method Replication (Remote Procedure Calls)
 * RPC’s are extremely useful to reproduce steps across connections. 
