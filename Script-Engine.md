@@ -71,8 +71,8 @@
     * (of `Shard3D`) `Actor` (This includes all classes derived from Actor)
 * `[NumericFieldEditProperties(double, double, double)]` may be applied on **numeric** fields that have the `[VisibleInEditor]` attribute with `bool editable` set to **true**.
  
-## 2.ii.b. UI Attributes
-## 2.ii.c. Network Attributes
+### 2.ii.b. UI Attributes
+### 2.ii.c. Network Attributes
 * Networking is enabled through setting attributes on fields, methods and classes. 
 * Networking attributes through interfaces: `INetworkOwnableActor`, `INetworkReplicatesEveryone`, `INetworkReplicatesServerOwner`. These attributes may be applied on a base class and their “attribute flag” will be passed down.
 * Networking attributes through `System.Attribute`: `NetworkReplicateField(uint Size, float maxHZ, NetworkReplicationFlags ReplicationFlags = NetworkReplicationFlags.SendEveryone)` (for use on fields), `NetworkReplicateFieldNotification(string OnReplicate)` (for use on fields with the `[NetworkReplicateField]` attribute), `NetworkReplicableActor(NetworkReplicationRelevance Relevance = NetworkReplicationRelevance.NotRelevant, float Priority = 1.0f, float CullDistanceMeters = 10000.0F)` (for use on classes deriving from **AActor**), `RemoteProcedureCall(RemoteProcedureCallBroadcast Broadcast, RemoteProcedureCallReliability Reliability = RemoteProcedureCallReliability.Unreliable)` (for use on methods) (`Shard3D.Networking.Attributes`) 
@@ -99,7 +99,7 @@
         * It may be called extremely frequently
 
 ## 2.iii. Networking
-## 2.iii.a. Connection, Relevance and Roles 
+### 2.iii.a. Connection, Relevance and Roles 
 * `Network::ConnectToRemoteHost(AController requestingController, string ipv4, ushort port = 5400)` (from `Shard3D.Networking`) is a method to connect to a remote host:
     * `AController requestingController` is the client's controller that the server will be able to connect with.
     * `string ipv4` is the IPv4 address encoded in a string (it may **not** be a domain address!) of the host. Set as “127.0.0.1” to connect to your own machine. Local IP addresses (192.168.xxx.xxx) can be connected to if the connecting machine and server are on the **exact same** network.
@@ -110,17 +110,17 @@
     * `ILLEGAL` if there is no connection
     * `Authority` if the script is running in the server
     * `Client` if the script is running in the client **and** has an active connection with the server
-2.c.ii. Field Replication
+### 2.c.ii. Field Replication
 
-2.c.iii. Method Replication (Remote Procedure Calls)
-RPC’s are extremely useful to reproduce steps across connections. 
-To create a RPC:
-Define a method (preferably prefixed with RPC or an indicator that it is a remote procedure call, as well as to whom it shall be replicated e.g. RPCToClient_MyMethod(int foo)) and apply the [RemoteProcedureCall] attribute.
-Create another method with the exact same input parameters, and exact same name, suffixed with _Impl e.g. RPCToClient_MyMethod_Impl(int foo) with no attributes, and implement your code in there. If your remote procedure call is called from a client to the server, an optional auto generated first input parameter is RemoteConnectionHandle (from  Shard3D.Networking) e.g. RPCToServer_Impl(RemoteConnectionHandle who, int test);
-Inside the RPC defined method (not the implementation method) initialise a variable with the static Network::CreateRPC(AActor instance = null) method (from Shard3D.Networking). (DO NOT CALL THIS THROUGH A HELPER METHOD!! Call it directly inside the RPC defining method! This method uses reflection to automatically determine what class and what method is defining the RPC!). You may provide an AActor instance in case your RPC is defined inside an instantiated actor. Leave as null if your method is static. The builder is to be used as follows:
-AddParameter<T>(T param) (T of type string or any unmanaged type) adds a parameter in order to the network packet.
-SetPrefabUUIDSyncCount(uint count) sets the amount of prefab creations needing their UUID’s synchronised within the remote procedure call. Make sure this value is the exact quantity of synchronised UUIDs necessary as any disjunction can cause errors with UUID synchronisation in other methods! This is accompanied with the Network::PopPrefabSyncUUID() method which synchronises the next spawned prefab’s UUID in order, which should be called right before spawning a prefab!
-Call() sends the RPC to the remote connection (and automatically calls locally if the RPC is defined to do so)
+### 2.c.iii. Method Replication (Remote Procedure Calls)
+* RPC’s are extremely useful to reproduce steps across connections. 
+* To create a RPC:
+    * Define a method (preferably prefixed with RPC or an indicator that it is a remote procedure call, as well as to whom it shall be replicated e.g. RPCToClient_MyMethod(int foo)) and apply the `[RemoteProcedureCall]` attribute.
+    * Create another method with the **exact same** input parameters, and **exact same** name, suffixed with **_Impl** e.g. `RPCToClient_MyMethod_Impl(int foo)` with **no** attributes, and implement your code in there. If your remote procedure call is of broadcast type `Server`, an **optional auto generated first input parameter** is `RemoteConnectionHandle` (from `Shard3D.Networking`) e.g. `RPCToServer_Impl(RemoteConnectionHandle who, int test)`;
+    * Inside the RPC defined method (**not** the implementation method) initialise a variable with the `static Network::CreateRPC(AActor instance = null)` method (from `Shard3D.Networking`). (**DO NOT CALL THIS THROUGH A HELPER METHOD!!** Call it directly inside the RPC defining method! This method uses **reflection** to automatically determine what class and what method is defining the RPC!). You may provide an `AActor` instance in case your RPC is defined inside an instantiated actor. Leave as **null** if your method is **static**. The builder is to be used as follows:
+        * `AddParameter<T>(T param)` (T of type **string** or any **unmanaged** type) adds a parameter **in order** to the network packet.
+        * `SetPrefabUUIDSyncCount(uint count)` sets the amount of prefab creations needing their UUID’s synchronised within the remote procedure call. Make sure this value is the exact quantity of synchronised UUIDs necessary as any disjunction can cause **errors** with UUID synchronisation in other methods! This is accompanied with the `Network::PopPrefabSyncUUID(bool discard = false)` method which synchronises the next spawned prefab’s UUID in order, which should be called right before spawning a prefab!
+        * `Call()` sends the RPC to the remote connection (and **automatically** calls locally if the RPC is broadcast universally)
 
 
 
