@@ -1,7 +1,7 @@
 # Index
 
-1. [Game Loop](https://github.com/ZilverBlade/Shard3DDocs/wiki/_new#1-game-loop)
-2. Scripting
+1. [Game Loop](https://github.com/ZilverBlade/Shard3DDocs/wiki/Script-Engine#1-game-loop)
+2. [Scripting](https://github.com/ZilverBlade/Shard3DDocs/wiki/Script-Engine#2-scripting)
     1. Script Classes
     2. Script Attributes
         1. Editor
