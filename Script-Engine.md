@@ -62,10 +62,10 @@
 ### 2.ii.a. Editor Attributes
 * Shard3D offers the ability for fields to be edited in editor, this allows for multiple instances to have different parameters at edit time, being loaded from the scene file at runtime. It also offers the ability for (exclusively useful for editor) calling methods in the editor (without input parameters or return types!) 
 * Attributes _(`Shard3D.Reflection.Attributes`)_: 
-    * `VisibleInEditor(bool editable = true)`
-    * `CallableInEditor(bool requirePlayMode = true)`
+    * `ExposeField(bool editable = true)`
+    * `ExposeMethod(bool requirePlayMode = true)`
     * `NumericFieldEditProperties(double min = -INFINITY, double max = INFINITY, double speed = 1.0)`
-* `[VisibleInEditor(bool)]` may **only** be applied on top of the following types: 
+* `[ExposeField(bool)]` may **only** be applied on top of the following types: 
     * (of `System`) `float`, `double`, (u)`byte`, (u)`short`, (u)`int`, (u)`long`, `string`
     * (of `Shard3D.Library.Types`) `Float2`, `Float3`, `Float4`, `Float3x3`, `Float4x4`
     * (of `Shard3D`) `Actor` (This includes all classes derived from Actor)
@@ -75,9 +75,9 @@
 * _These attributes are **only** used on the new `RmlUiDocument` class_ (from `Shard3D.UI.Rml`)
 * As RmlUi supports scripting through Lua, basic interop is possible between C# and Lua
 * Attributes _(`Shard3D.UI.Rml.Attributes`)_: 
-    * `[UILuaAccessible(string accessAs)]` defines the name where the Lua script in the document can be accessed as
-    * `[UILuaMethod]` exposes the method to the Lua script. Only `float`, `double`, (u)`byte`, (u)`short`, (u)`int`, (u)`long`, `string` are supported as input parameters
-    * `[UILuaField]` exposes the field to the Lua script
+    * `[RmlLuaAccessible(string accessAs)]` defines the name where the Lua script in the document can be accessed as
+    * `[RmlLuaMethod]` exposes the method to the Lua script. Only `float`, `double`, (u)`byte`, (u)`short`, (u)`int`, (u)`long`, `string` are supported as input parameters
+    * `[RmlLuaField]` exposes the field to the Lua script
 
 ### 2.ii.c. Network Attributes
 * Networking is enabled through setting attributes on fields, methods and classes. 
