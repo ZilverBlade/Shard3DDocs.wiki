@@ -31,7 +31,8 @@
     * Is to be used standalone for any sort of script, whilst AController is used for input management (this distinction is made due to how the networking system is set up):
         * `AController` _(Inherits `AActor`, `IGhostActor`, `INetworkReplicatesServerOwner`, `INetworkOwnableActor`)_
             * Only this class and `UIControl` should be allowed to poll **user inputs** and manage **renderer data**
-            * Must be spawned by `Level::SpawnController<T>()` (where `T` is a class derived from `AController`)
+            * Spawned through `new T()` (where `T` is a class derived from `AController`)
+            * Controllers will be automatically destroyed at the end of the level, however you can destroy them earlier using `Level.KillController<T>()`
 
     * `BeginEvent()` (called when level simulation starts, only called once solely for actors that already existed before the level started simulation!) 
     * `EndEvent()` (called when the level simulation ends, only called once solely for actors that survived until the end of the simulation!) 
