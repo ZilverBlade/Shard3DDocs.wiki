@@ -18,7 +18,7 @@
 * Shard3D runs with a single threaded game loop, everything gets called in a defined order, however it is planned to separate the game logic and physics from the renderer (1 game thread, 1 renderer thread). 
 * Renderer calls always get called at the end of the loop
 * Physics runs with a fixed step rate configurable in the engine_settings.ini (default is 120Hz). It may run multiple times per frame or it may even skip a frame! (depending on the framerate) 
-* When physics is stepped in a frame, it's done before the C# script step **except** for `LLevel::PreFixedTickEvent(float ts)` _(Shard3D.Scriptable)_ (this also means that fixed tick methods will be called before their variable tick counterparts) 
+* When physics is stepped in a frame, it's done before the C# script step **except** for `LLevel::PrePhysicsTickEvent(float ts)` _(Shard3D.Scriptable)_ (this also means that fixed tick methods will be called before their variable tick counterparts) 
 * Physics body transform interpolation occurs every frame after physics step (if occurred) and before script engine step (this also means before the fixed step events) 
 
 # 2. Scripting
