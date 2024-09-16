@@ -69,7 +69,7 @@
     * (of `System`) `float`, `double`, (u)`byte`, (u)`short`, (u)`int`, (u)`long`, `string`
     * (of `Shard3D.Library.Types`) `Float2`, `Float3`, `Float4`, `Float3x3`, `Float4x4`
     * (of `Shard3D`) `Actor` (This includes all classes derived from Actor)
-* `[NumericFieldEditProperties(double, double, double)]` may be applied on **numeric** fields that have the `[VisibleInEditor]` attribute with `bool editable` set to **true**.
+* `[NumericFieldEditProperties(double, double, double)]` may be applied on **numeric** fields that have the `[ExposeField]` attribute with `bool editable` set to **true**.
  
 ### 2.ii.b. UI Attributes
 * _These attributes are **only** used on the new `RmlUiDocument` class_ (from `Shard3D.UI.Rml`)
