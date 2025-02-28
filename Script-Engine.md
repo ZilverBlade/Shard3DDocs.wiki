@@ -62,7 +62,7 @@
 
 ### 2.ii.a. Editor Attributes
 * Shard3D offers the ability for fields to be edited in editor, this allows for multiple instances to have different parameters at edit time, being loaded from the scene file at runtime. It also offers the ability for (exclusively useful for editor) calling methods in the editor (without input parameters or return types!) 
-* Attributes _(`Shard3D.Reflection.Attributes`)_: 
+* Attributes _(`Shard3D.Reflection`)_: 
     * `ExposeField(bool editable = true)`
     * `ExposeMethod(bool requirePlayMode = true)`
     * `NumericFieldEditProperties(double min = -INFINITY, double max = INFINITY, double speed = 1.0)`
@@ -73,9 +73,9 @@
 * `[NumericFieldEditProperties(double, double, double)]` may be applied on **numeric** fields that have the `[ExposeField]` attribute with `bool editable` set to **true**.
  
 ### 2.ii.b. UI Attributes
-* _These attributes are **only** used on the new `RmlUiDocument` class_ (from `Shard3D.UI.Rml`)
+* _These attributes are **only** used on the new `RmlDocument` class_ (from `Shard3D.UI.Rml`)
 * As RmlUi supports scripting through Lua, basic interop is possible between C# and Lua
-* Attributes _(`Shard3D.UI.Rml.Attributes`)_: 
+* Attributes _(`Shard3D.UI.Rml`)_: 
     * `[RmlLuaAccessible(string accessAs)]` defines the name where the Lua script in the document can be accessed as
     * `[RmlLuaMethod]` exposes the method to the Lua script. Only `float`, `double`, (u)`byte`, (u)`short`, (u)`int`, (u)`long`, `string` are supported as input parameters
     * `[RmlLuaField]` exposes the field to the Lua script
@@ -83,7 +83,7 @@
 ### 2.ii.c. Network Attributes
 * Networking is enabled through setting attributes on fields, methods and classes. 
 * Networking attributes through interfaces: `INetworkOwnableActor`, `INetworkReplicatesEveryone`, `INetworkReplicatesServerOwner`. These attributes may be applied on a base class and their “attribute flag” will be passed down.
-* Networking attributes through `System.Attribute`: `NetworkReplicateField(uint Size, float maxHZ, NetworkReplicationFlags ReplicationFlags = NetworkReplicationFlags.SendEveryone)` (for use on fields), `NetworkReplicateFieldNotifier(string FieldName)` (for use on methods to connect to fields with the `[NetworkReplicateField]` attribute), `NetworkReplicableActor(NetworkReplicationRelevance Relevance = NetworkReplicationRelevance.NotRelevant, float Priority = 1.0f, float CullDistanceMeters = 10000.0F)` (for use on classes deriving from **AActor**), `RemoteProcedureCall(RemoteProcedureCallBroadcast Broadcast, RemoteProcedureCallReliability Reliability = RemoteProcedureCallReliability.Unreliable)` (for use on methods) (`Shard3D.Networking.Attributes`) 
+* Networking attributes through `System.Attribute`: `NetworkReplicateField(uint Size, float maxHZ, NetworkReplicationFlags ReplicationFlags = NetworkReplicationFlags.SendEveryone)` (for use on fields), `NetworkReplicateFieldNotifier(string FieldName)` (for use on methods to connect to fields with the `[NetworkReplicateField]` attribute), `NetworkReplicableActor(NetworkReplicationRelevance Relevance = NetworkReplicationRelevance.NotRelevant, float Priority = 1.0f, float CullDistanceMeters = 10000.0F)` (for use on classes deriving from **AActor**), `RemoteProcedureCall(RemoteProcedureCallBroadcast Broadcast, RemoteProcedureCallReliability Reliability = RemoteProcedureCallReliability.Unreliable)` (for use on methods) (`Shard3D.Networking`) 
 * `INetworkOwnableActor` signifies an actor that can be owned, e.g. a controller, pawn, or client relative actor. This does **not** mean that a client has authority over the actor, the server should 
 **always** have ultimate authority over replicated actors.
 * `[NetworkReplicableActor(NetworkReplicationRelevance, float, float)]` is an attribute to be applied on classes that inherit **AActor**. This will enable the actor to make use of the networking replication API.
