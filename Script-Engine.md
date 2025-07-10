@@ -5,7 +5,9 @@
     1. Script Classes
     2. Script Attributes
         1. Editor
-        2. Network
+        2. UI
+        3. Network
+        4. Controller
     1. Networking
         1. Connection, Relevance and Roles
         2. Field Replication
@@ -75,10 +77,13 @@
 ### 2.ii.b. UI Attributes
 * _These attributes are **only** used on the new `RmlDocument` class_ (from `Shard3D.UI.Rml`)
 * As RmlUi supports scripting through Lua, basic interop is possible between C# and Lua
-* Attributes _(`Shard3D.UI.Rml`)_: 
+* Attributes _(`Shard3D.UI.Rml.Lua`)_: 
     * `[RmlLuaAccessible(string accessAs)]` defines the name where the Lua script in the document can be accessed as
     * `[RmlLuaMethod]` exposes the method to the Lua script. Only `float`, `double`, (u)`byte`, (u)`short`, (u)`int`, (u)`long`, `string` are supported as input parameters
-    * `[RmlLuaField]` exposes the field to the Lua script
+    * `[RmlLuaField]` exposes the field to the Lua script`)
+* Recent Shard3D Torque versions support RmlUi data bindings. Data bindings are used through use of _Data models_. To create a data model, create a class that inherits from `RmlDataModel`  _(`Shard3D.UI.Rml.Data`)_
+    * `[RmlDataVariable]` is to be placed on a field. This may be a primitive type, RmlColor, Float2,3,4, or string. Data conversion is automatically performed whenever possible. In case of an invalid conversion, the default value is provided. This attribute may also be placed on a field who's type is a class implementing `IRmlDataScalar`,`IRmlDataArray` or `IRmlDataStruct`. XML documentation is provided for those interfaces.
+
 
 ### 2.ii.c. Network Attributes
 * Networking is enabled through setting attributes on fields, methods and classes. 
@@ -103,6 +108,11 @@
     * `RemoteProcedureCallReliability` configures the packet reliability. By default this is set to `Unreliable` (UDP) which means the function is **not** guaranteed to make it to the remote connection. `Reliable` (TCP) RPC’s will guarantee making it to the remote connection and in defined order, however it is not recommended to make use of too many reliable RPC’s as it can congest the server or client. Examples for when to mark a method as **unreliable**:
         * It has no gameplay impact
         * It may be called extremely frequently
+
+### 2.ii.d. Controller Attributes
+* Shard3D now supports mapping input via attributes on _fields_, _properties_ and _methods_. When mapped, the engine will deal with the mapping and automatically bind the appropriate calls on the event that an input is triggered.
+
+
 
 ## 2.iii. Networking
 ### 2.iii.a. Connection, Relevance and Roles 
